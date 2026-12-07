@@ -261,7 +261,7 @@
     setV("cutoffSlider", state.cutoff); setT("cutoffVal", `${sliderToCutoff(state.cutoff).toLocaleString("ru-RU")} Гц`);
     setV("resoSlider", state.reso); setT("resoVal", state.reso.toFixed(1).replace(".", ","));
     setV("delaySlider", state.delay); setT("delayVal", `${state.delay} %`); setV("reverbSlider", state.reverb); setT("reverbVal", `${state.reverb} %`);
-    const setV = (id, v) => { if ($(id)) $(id).value = v; }, setT = (id, t) => { if ($(id)) $(id).textContent = t; };
+    
     setV("tremDepthSlider", state.tremDepth); setT("tremDepthVal", `${state.tremDepth} %`);
     setV("tremHzSlider", state.tremHz); setT("tremHzVal", `${state.tremHz.toFixed(2).replace(".", ",")} Гц`);
     setV("tremDivSelect", state.tremDiv); setV("tremFeelSelect", state.tremFeel); setSegmentUI("tremMode", state.tremMode);
