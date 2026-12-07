@@ -9,14 +9,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
       - uses: android-actions/setup-android@v3
       - name: Build Android APK
         run: |
+          sudo apt-get update && sudo apt-get install -y imagemagick
           mkdir -p www assets && cp index.html style.css app.js icon.jpg www/
           convert icon.jpg -resize 1024x1024 assets/icon.png
           npm init -y
