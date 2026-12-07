@@ -120,27 +120,33 @@
   document.getElementById("closeModalBtn").onclick = closeM;
   document.getElementById("cancelSaveBtn").onclick = closeM;
   document.getElementById("confirmSaveBtn").onclick = async () => {
-    const total = recL.reduce((a, b) => a + b.length, 0);
-    const L = new Float32Array(total), R = new Float32Array(total);
-    let pos = 0;
-    for (let i = 0; i < recL.length; i++) { L.set(recL[i], pos); R.set(recR[i], pos); pos += recL[i].length; }
-    const blob = encodeWav(L, R, recRate);
-    const fname = document.getElementById("recFileName").value.trim() || "AlienSynth.wav";
     const hint = document.querySelector(".hint-text");
     try {
+      const total = recL.reduce((a, b) => a + b.length, 0);
+      if (!total) { if (hint) hint.textContent = "Empty buffer (0 sec)"; closeM(); return; }
+      const L = new Float32Array(total), R = new Float32Array(total);
+      let pos = 0;
+      for (let i = 0; i < recL.length; i++) { L.set(recL[i], pos); R.set(recR[i], pos); pos += recL[i].length; }
+      const blob = encodeWav(L, R, recRate);
+      const fname = document.getElementById("recFileName").value.trim() || "AlienSynth.wav";
+      const folder = document.getElementById("recPathSelect").value;
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Filesystem) {
-        const reader = new FileReader();
-        reader.onloadend = async () => {
-          const base64 = reader.result.split(",")[1];
-          await window.Capacitor.Plugins.Filesystem.writeFile({
-            path: "AlienSynth/" + fname,
-            data: base64,
-            directory: "DOCUMENTS",
-            recursive: true
-          });
-          if (hint) { hint.textContent = "Saved: Documents/AlienSynth/" + fname; hint.style.color = "#7cff00"; }
-        };
-        reader.readAsDataURL(blob);
+        const ab = await blob.arrayBuffer();
+        const bytes = new Uint8Array(ab);
+        let bin = "";
+        for (let i = 0; i < bytes.byteLength; i += 8192) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
+        }
+        const base64 = btoa(bin);
+        const dir = folder === "DOWNLOADS" ? "EXTERNAL_STORAGE" : folder;
+        const relPath = folder === "DOWNLOADS" ? ("Download/" + fname) : ("AlienSynth/" + fname);
+        await window.Capacitor.Plugins.Filesystem.writeFile({
+          path: relPath,
+          data: base64,
+          directory: dir,
+          recursive: true
+        });
+        if (hint) { hint.textContent = "Saved: " + relPath; hint.style.color = "#7cff00"; }
       } else {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -148,7 +154,7 @@
         a.click();
       }
     } catch (err) {
-      if (hint) { hint.textContent = "Save ERR: " + err.message; hint.style.color = "#ff5555"; }
+      if (hint) { hint.textContent = "ERR: " + err.message; hint.style.color = "#ff5555"; }
     }
     closeM();
   };
