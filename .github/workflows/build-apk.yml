@@ -17,7 +17,7 @@ jobs:
       - name: Build Android APK
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
-          mkdir -p www assets && cp index.html style.css app.js icon.jpg www/
+          mkdir -p www assets && cp index.html style.css app.js rec_lang.js icon.jpg www/
           convert icon.jpg -resize 1024x1024 assets/icon.png
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android @capacitor/assets

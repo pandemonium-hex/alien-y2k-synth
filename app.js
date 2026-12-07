@@ -95,7 +95,7 @@
     masterLimiter = ctx.createDynamicsCompressor();
     masterLimiter.threshold.value = -1.5; masterLimiter.knee.value = 6; masterLimiter.ratio.value = 20;
     masterLimiter.attack.value = 0.002; masterLimiter.release.value = 0.08;
-    masterLimiter.connect(ctx.destination);
+    masterLimiter.connect(ctx.destination); window._synthCtx = ctx; window._synthLimiter = masterLimiter;
     fxSendBus = ctx.createGain(); fxSendBus.gain.value = 1.0; fxSendBus.connect(masterLimiter);
     preFilter = ctx.createBiquadFilter(); preFilter.type = "lowpass"; preFilter.connect(fxSendBus);
     arpFilter = ctx.createBiquadFilter(); arpFilter.type = "lowpass"; arpFilter.connect(fxSendBus);

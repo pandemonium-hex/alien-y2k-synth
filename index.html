@@ -27,6 +27,13 @@
           <span class="metric-label">Панорама LFO</span>
           <span class="metric-val" id="dispPan">0,25 Гц</span>
         </div>
+        
+        <div class="lang-switch">
+          <button type="button" class="lang-btn active" data-lang="en">ENG</button>
+          <button type="button" class="lang-btn" data-lang="ru">RUS</button>
+        </div>
+        <button id="recBtn" class="rec-btn" title="Record Audio">● REC</button>
+        <button id="recPauseBtn" class="rec-pause-btn" hidden>❚❚</button>
         <button id="playBtn" class="play-btn" aria-label="Play">
           <span id="playIcon">▶</span>
         </button>
@@ -348,6 +355,31 @@
       </div>
     </section>
   </div>
+  
+  <div id="saveModal" class="modal-overlay" hidden>
+    <div class="modal-card mesh-panel">
+      <div class="modal-header">
+        <span class="modal-title" id="modalTitle">Save Recording</span>
+        <button id="closeModalBtn" class="btn-dark-danger">✕</button>
+      </div>
+      <div class="field-group">
+        <label id="lblRecFmt" for="recFormatSelect">Format</label>
+        <select id="recFormatSelect" class="y2k-select">
+          <option value="wav" selected>WAV (16-bit Studio)</option>
+          <option value="ogg">OGG (Opus)</option>
+        </select>
+      </div>
+      <div class="field-group">
+        <label id="lblRecName" for="recFileName">File Name</label>
+        <input type="text" id="recFileName" class="y2k-input" />
+      </div>
+      <div class="row-inline" style="margin-top:14px; justify-content:flex-end;">
+        <button id="cancelSaveBtn" class="btn-dark-cancel">Cancel</button>
+        <button id="confirmSaveBtn" class="btn-lime">Save</button>
+      </div>
+    </div>
+  </div>
   <script src="app.js"></script>
+  <script src="rec_lang.js"></script>
 </body>
 </html>
