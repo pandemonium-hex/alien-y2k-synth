@@ -1,15 +1,15 @@
 (() => {
   const NOTES = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
   const CHORD_INTERVALS = {
-    maj7:,
-    maj9:,
-    "maj7#11":,
-    m7:,
-    m9:,
-    m11:,
-    sus2:,
-    sus4:,
-    "7sus4": [0, 5, 7, 10, 14]
+    maj7: Array.of(0, 4, 7, 11),
+    maj9: Array.of(0, 4, 7, 11, 14),
+    "maj7#11": Array.of(0, 4, 7, 11, 18),
+    m7: Array.of(0, 3, 7, 10),
+    m9: Array.of(0, 3, 7, 10, 14),
+    m11: Array.of(0, 3, 7, 10, 14, 17),
+    sus2: Array.of(0, 2, 7, 14),
+    sus4: Array.of(0, 5, 7, 14),
+    "7sus4": Array.of(0, 5, 7, 10, 14)
   };
   const PROGRESSIONS = {
     silk_neosoul: [{ deg: 5, type: "maj9" }, { deg: 4, type: "m7" }, { deg: 2, type: "m9" }, { deg: 0, type: "maj9" }],
@@ -151,7 +151,7 @@
   function getActivePentatonicScale() {
     let mode = state.arpScale;
     if (mode === "auto") { const c = state.currentChordType; mode = (c.startsWith("m") && !c.startsWith("maj")) ? "minor" : "major"; }
-    const intervals = mode === "minor" ? [0, 3, 5, 7, 10] :;
+    const intervals = mode === "minor" ? Array.of(0, 3, 5, 7, 10) : Array.of(0, 2, 4, 7, 9);
     const pool = [];
     for (let oct = 0; oct < 2; oct++) intervals.forEach((iv) => pool.push(60 + state.currentRootIdx + oct * 12 + iv));
     return { pool, modeLabel: mode === "minor" ? "Минор пент." : "Мажор пент." };
