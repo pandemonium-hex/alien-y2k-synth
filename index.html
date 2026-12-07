@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alien Y2K Grid — Drone & Pentatonic Synth</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/jpeg" href="icon.jpg" />
+</head>
+<body>
+  <div class="synth-chassis">
+    <header class="top-display mesh-panel">
+      <div class="display-main">
+        <div class="status-line">
+          <span id="dispChord" class="badge-lime">Fmaj9</span>
+          <span id="dispMode" class="status-text">Авто • Мажор пент.</span>
+          <span class="hint-text">Нажмите Play для старта</span>
+        </div>
+        <div class="sub-status" id="dispMeta">A4 = 432 Гц • 74 BPM</div>
+      </div>
+      <div class="display-metrics">
+        <div class="metric-pill">
+          <span class="metric-label">Тремоло LFO</span>
+          <span class="metric-val" id="dispTremolo">1/2</span>
+        </div>
+        <div class="metric-pill">
+          <span class="metric-label">Панорама LFO</span>
+          <span class="metric-val" id="dispPan">0,25 Гц</span>
+        </div>
+        <button id="playBtn" class="play-btn" aria-label="Play">
+          <span id="playIcon">▶</span>
+        </button>
+      </div>
+    </header>
+    <section class="module-card mesh-panel">
+      <div class="module-header">
+        <span class="module-title"><span class="dot-lime"></span> Пресеты и гармония</span>
+        <span class="badge-outline">Alien Y2K Grid</span>
+      </div>
+      <div class="field-group">
+        <label for="presetSelect">Пресет звучания синтезатора</label>
+        <div class="row-inline">
+          <select id="presetSelect" class="y2k-select"></select>
+          <button id="deletePresetBtn" class="btn-dark-danger" hidden>✕</button>
+        </div>
+      </div>
+      <div class="row-inline">
+        <input type="text" id="newPresetName" class="y2k-input" placeholder="Название нового пресета..." />
+        <button id="savePresetBtn" class="btn-lime">💾 Сохранить</button>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row">
+            <label for="bpmSlider">Темп (BPM)</label>
+            <span class="val-readout" id="bpmVal">74 BPM</span>
+          </div>
+          <input type="range" id="bpmSlider" class="y2k-slider" min="40" max="150" step="1" value="74" />
+        </div>
+        <div class="field-group">
+          <label for="tuningSelect">Эталонный строй A4</label>
+          <select id="tuningSelect" class="y2k-select">
+            <option value="432" selected>432 Гц</option>
+            <option value="440">440 Гц</option>
+            <option value="442">442 Гц</option>
+            <option value="444">444 Гц</option>
+            <option value="415">415 Гц (Барокко)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="rootSelect">Тоника</label>
+          <select id="rootSelect" class="y2k-select">
+            <option value="C" selected>C</option><option value="C#">C# / Db</option>
+            <option value="D">D</option><option value="D#">D# / Eb</option>
+            <option value="E">E</option><option value="F">F</option>
+            <option value="F#">F# / Gb</option><option value="G">G</option>
+            <option value="G#">G# / Ab</option><option value="A">A</option>
+            <option value="A#">A# / Bb</option><option value="B">B</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="chordSelect">Аккорд дрона (ручной режим)</label>
+          <select id="chordSelect" class="y2k-select">
+            <option value="maj9" selected>maj9</option><option value="maj7">maj7</option>
+            <option value="maj7#11">maj7#11</option><option value="m9">m9</option>
+            <option value="m7">m7</option><option value="m11">m11</option>
+            <option value="sus2">sus2</option><option value="sus4">sus4</option>
+            <option value="7sus4">7sus4</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-group">
+        <div class="label-row">
+          <label for="progressionSelect">Авто-прогрессия аккордов</label>
+          <label class="toggle-wrap"><input type="checkbox" id="autoProgToggle" checked /><span class="toggle-slider"></span></label>
+        </div>
+        <select id="progressionSelect" class="y2k-select">
+          <optgroup label="Нео-соул и мягкий грув">
+            <option value="silk_neosoul" selected>Шёлк нео-соула (IVmaj9 → IIIm7 → IIm9 → Imaj9)</option>
+            <option value="midnight_rhodes">Полночный Родес (IIm9 → IVm9 → bVImaj9 → Vsus4)</option>
+            <option value="golden_hour">Золотой час (Imaj9 → VIm11 → IVmaj9 → Vsus4)</option>
+            <option value="warm_rain">Тёплый дождь (IIm9 → Vsus4 → Imaj9 → VIm9)</option>
+            <option value="soft_cloud">Мягкое облако (bVImaj9 → bVIIm11 → Im9 → IVmaj9)</option>
+            <option value="amber_breeze">Янтарный бриз (IVmaj9 → Vsus2 → IIIm9 → VIm11)</option>
+            <option value="simple_glow">Простое сияние (Imaj9 → Isus2 → IVmaj9 → IIm11)</option>
+            <option value="honey_rhodes">Медовый Родес (IVmaj9 → IIIm7 → VIm9 → IIm11)</option>
+          </optgroup>
+          <optgroup label="Мягкий модальный джаз">
+            <option value="dorian_drift">Дорийский дрейф (Im9 → IVmaj9 → bVIImaj7 → Isus2)</option>
+            <option value="lydian_horizon">Лидийский горизонт (Imaj9 → IIm11 → IVmaj7 → Isus4)</option>
+            <option value="night_modal">Ночной модал (Im11 → bVImaj9 → IVm9 → Isus2)</option>
+            <option value="velvet_cosmos">Бархатный космос (Imaj7 → IIIm7 → VIm9 → IVmaj9)</option>
+            <option value="morning_imp">Утренний импрессионизм (Imaj9 → IIm11 → IVmaj9 → VIsus2)</option>
+            <option value="quiet_semitone">Тихий полутон (Im9 → bIImaj9 → Im11 → bVIImaj9)</option>
+            <option value="quartal_horizon">Квартовый горизонт (Isus2 → IVsus4 → bVIImaj9 → IVmaj9)</option>
+            <option value="floating_lydian">Парящий лидийский (Imaj7#11 → IImaj9 → IVmaj9 → Isus2)</option>
+          </optgroup>
+          <optgroup label="Лоу-фай и тёплый винил">
+            <option value="rain_window">Дождь за окном (Im9 → VIm9 → IIm9 → V7sus4)</option>
+            <option value="tape_memory">Кассетная память (IVmaj9 → V7sus4 → IIIm7 → VIm9)</option>
+            <option value="night_tea">Ночной чай (Im7 → IVm7 → bVIImaj9 → bIIImaj9)</option>
+            <option value="sunday_vinyl">Воскресный винил (Imaj9 → VIm7 → IVmaj7 → Isus4)</option>
+          </optgroup>
+          <optgroup label="Кинематографичный эмбиент">
+            <option value="orbital_dawn">Орбитальный рассвет (Isus2 → bVImaj9 → bIIImaj9 → bVIImaj7)</option>
+            <option value="deep_ocean">Глубокий океан (Im11 → bVImaj7 → IVsus2 → Vsus4)</option>
+            <option value="aurora">Полярное сияние (Imaj9 → Vsus4 → VIm11 → IVmaj9)</option>
+            <option value="astral_drift">Астральный дрейф (Isus4 → IVmaj7#11 → VIm11 → bVImaj9)</option>
+          </optgroup>
+        </select>
+      </div>
+    </section>
+    <section class="module-card mesh-panel">
+      <div class="module-header">
+        <span class="module-title"><span class="dot-lime"></span> Осцилляторы дрона, фильтр НЧ и пространство</span>
+      </div>
+      <div class="field-group">
+        <label for="droneWaveSelect">Форма волны дрона</label>
+        <select id="droneWaveSelect" class="y2k-select">
+          <option value="sine">Sine</option>
+          <option value="triangle" selected>Triangle</option>
+          <option value="sawtooth">Saw</option>
+          <option value="square">Square</option>
+        </select>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row"><label for="detuneSlider">Расстройка дрона (Detune)</label><span class="val-readout" id="detuneVal">1,2 Гц</span></div>
+          <input type="range" id="detuneSlider" class="y2k-slider" min="0" max="8" step="0.1" value="1.2" />
+        </div>
+        <div class="field-group">
+          <div class="label-row"><label for="droneVolSlider">Громкость дрона</label><span class="val-readout" id="droneVolVal">65 %</span></div>
+          <input type="range" id="droneVolSlider" class="y2k-slider" min="0" max="100" step="1" value="65" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row"><label for="droneNoiseSlider">Генератор шума дрона</label><span class="val-readout" id="droneNoiseVal">14 %</span></div>
+          <input type="range" id="droneNoiseSlider" class="y2k-slider" min="0" max="100" step="1" value="14" />
+        </div>
+        <div class="field-group">
+          <div class="label-row"><label for="preNoiseSlider">Шум в начале цепи</label><span class="val-readout" id="preNoiseVal">12 %</span></div>
+          <input type="range" id="preNoiseSlider" class="y2k-slider" min="0" max="100" step="1" value="12" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row"><label for="cutoffSlider">Срез фильтра НЧ (Дрон)</label><span class="val-readout" id="cutoffVal">1 450 Гц</span></div>
+          <input type="range" id="cutoffSlider" class="y2k-slider" min="0" max="1000" step="1" value="620" />
+        </div>
+        <div class="field-group">
+          <div class="label-row"><label for="resoSlider">Резонанс фильтра НЧ</label><span class="val-readout" id="resoVal">2,2</span></div>
+          <input type="range" id="resoSlider" class="y2k-slider" min="0.5" max="12" step="0.1" value="2.2" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row"><label for="delaySlider">Дилей (0 = выкл)</label><span class="val-readout" id="delayVal">34 %</span></div>
+          <input type="range" id="delaySlider" class="y2k-slider" min="0" max="100" step="1" value="34" />
+        </div>
+        <div class="field-group">
+          <div class="label-row"><label for="reverbSlider">Реверберация (0 = выкл)</label><span class="val-readout" id="reverbVal">48 %</span></div>
+          <input type="range" id="reverbSlider" class="y2k-slider" min="0" max="100" step="1" value="48" />
+        </div>
+      </div>
+    </section>
+    <section class="module-card mesh-panel">
+      <div class="module-header">
+        <span class="module-title"><span class="dot-lime"></span> LFO 1 • Тремоло громкости</span>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row"><label for="tremDepthSlider">Глубина тремоло</label><span class="val-readout" id="tremDepthVal">42 %</span></div>
+          <input type="range" id="tremDepthSlider" class="y2k-slider" min="0" max="100" step="1" value="42" />
+        </div>
+        <div class="field-group">
+          <label>Режим тремоло</label>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn" data-target="tremMode" data-val="hz">Гц (Hz)</button>
+            <button type="button" class="seg-btn active" data-target="tremMode" data-val="sync">Ритм (BPM)</button>
+          </div>
+        </div>
+      </div>
+      <div id="tremHzBox" class="field-group" hidden>
+        <div class="label-row"><label for="tremHzSlider">Частота тремоло</label><span class="val-readout" id="tremHzVal">0,50 Гц</span></div>
+        <input type="range" id="tremHzSlider" class="y2k-slider" min="0.05" max="12" step="0.05" value="0.5" />
+      </div>
+      <div id="tremSyncBox" class="grid-2">
+        <div class="field-group">
+          <label for="tremDivSelect">Длительность тремоло</label>
+          <select id="tremDivSelect" class="y2k-select">
+            <option value="1/1">1/1</option><option value="1/2" selected>1/2</option>
+            <option value="1/4">1/4</option><option value="1/8">1/8</option><option value="1/16">1/16</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="tremFeelSelect">Ритм тремоло</label>
+          <select id="tremFeelSelect" class="y2k-select">
+            <option value="normal" selected>Норм</option><option value="dotted">С точкой</option><option value="triplet">Триоль</option>
+          </select>
+        </div>
+      </div>
+    </section>
+    <section class="module-card mesh-panel">
+      <div class="module-header">
+        <span class="module-title"><span class="dot-lime"></span> LFO 2 • Стерео-панорама</span>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row"><label for="panDepthSlider">Глубина панорамы</label><span class="val-readout" id="panDepthVal">55 %</span></div>
+          <input type="range" id="panDepthSlider" class="y2k-slider" min="0" max="100" step="1" value="55" />
+        </div>
+        <div class="field-group">
+          <label>Режим панорамы</label>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn active" data-target="panMode" data-val="hz">Гц (Hz)</button>
+            <button type="button" class="seg-btn" data-target="panMode" data-val="sync">Ритм (BPM)</button>
+          </div>
+        </div>
+      </div>
+      <div id="panHzBox" class="field-group">
+        <div class="label-row"><label for="panHzSlider">Частота панорамы</label><span class="val-readout" id="panHzVal">0,25 Гц</span></div>
+        <input type="range" id="panHzSlider" class="y2k-slider" min="0.02" max="8" step="0.01" value="0.25" />
+      </div>
+      <div id="panSyncBox" class="grid-2" hidden>
+        <div class="field-group">
+          <label for="panDivSelect">Длительность панорамы</label>
+          <select id="panDivSelect" class="y2k-select">
+            <option value="1/1">1/1</option><option value="1/2" selected>1/2</option>
+            <option value="1/4">1/4</option><option value="1/8">1/8</option><option value="1/16">1/16</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="panFeelSelect">Ритм панорамы</label>
+          <select id="panFeelSelect" class="y2k-select">
+            <option value="normal" selected>Норм</option><option value="dotted">С точкой</option><option value="triplet">Триоль</option>
+          </select>
+        </div>
+      </div>
+    </section>
+    <section class="module-card mesh-panel">
+      <div class="module-header">
+        <span class="module-title"><span class="dot-lime"></span> Арпеджиатор пентатоники и фильтр</span>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row">
+            <label for="arpToggle">Пентатоника-арпеджиатор</label>
+            <label class="toggle-wrap"><input type="checkbox" id="arpToggle" checked /><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+        <div class="field-group">
+          <label for="arpScaleSelect">Лад пентатоники</label>
+          <select id="arpScaleSelect" class="y2k-select">
+            <option value="auto" selected>Авто (по аккорду)</option><option value="major">Мажор</option><option value="minor">Минор</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="arpWaveSelect">Волна арпеджио</label>
+          <select id="arpWaveSelect" class="y2k-select">
+            <option value="sine" selected>Sine</option><option value="triangle">Triangle</option><option value="sawtooth">Saw</option><option value="square">Square</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="label-row"><label for="arpVolSlider">Громкость арпеджио</label><span class="val-readout" id="arpVolVal">48 %</span></div>
+          <input type="range" id="arpVolSlider" class="y2k-slider" min="0" max="100" step="1" value="48" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <div class="label-row"><label for="arpCutoffSlider">Срез фильтра НЧ (Арпеджио)</label><span class="val-readout" id="arpCutoffVal">2 800 Гц</span></div>
+          <input type="range" id="arpCutoffSlider" class="y2k-slider" min="0" max="1000" step="1" value="760" />
+        </div>
+        <div class="field-group">
+          <div class="label-row"><label for="arpResoSlider">Резонанс НЧ (Арпеджио)</label><span class="val-readout" id="arpResoVal">1,5</span></div>
+          <input type="range" id="arpResoSlider" class="y2k-slider" min="0.5" max="12" step="0.1" value="1.5" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="arpDivSelect">Длительность нот</label>
+          <select id="arpDivSelect" class="y2k-select">
+            <option value="1/1">1/1</option><option value="1/2">1/2</option><option value="1/4">1/4</option><option value="1/8" selected>1/8</option><option value="1/16">1/16</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="arpFeelSelect">Ритм арпеджио</label>
+          <select id="arpFeelSelect" class="y2k-select">
+            <option value="normal">Норм</option><option value="dotted" selected>С точкой</option><option value="triplet">Триоль</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field-group">
+          <label for="glideModeSelect">Режим Pitch Glide</label>
+          <select id="glideModeSelect" class="y2k-select">
+            <option value="off">Off</option><option value="legato" selected>Legato</option><option value="always">Always</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <div class="label-row"><label for="glideTimeSlider">Время глайда</label><span class="val-readout" id="glideTimeVal">90 мс</span></div>
+          <input type="range" id="glideTimeSlider" class="y2k-slider" min="5" max="600" step="5" value="90" />
+        </div>
+      </div>
+    </section>
+    <section class="module-card mesh-panel">
+      <div class="module-header">
+        <span class="module-title"><span class="dot-lime"></span> Огибающая ADSR арпеджиатора</span>
+      </div>
+      <div class="field-group">
+        <div class="label-row"><label for="adsrAttack">Attack (Атака)</label><span class="val-readout" id="attackVal">0,18 с</span></div>
+        <input type="range" id="adsrAttack" class="y2k-slider" min="0.005" max="2.5" step="0.005" value="0.18" />
+      </div>
+      <div class="field-group">
+        <div class="label-row"><label for="adsrDecay">Decay (Спад)</label><span class="val-readout" id="decayVal">0,85 с</span></div>
+        <input type="range" id="adsrDecay" class="y2k-slider" min="0.02" max="3.0" step="0.01" value="0.85" />
+      </div>
+      <div class="field-group">
+        <div class="label-row"><label for="adsrSustain">Sustain (Удержание)</label><span class="val-readout" id="sustainVal">38 %</span></div>
+        <input type="range" id="adsrSustain" class="y2k-slider" min="0" max="100" step="1" value="38" />
+      </div>
+      <div class="field-group">
+        <div class="label-row"><label for="adsrRelease">Release (Затухание)</label><span class="val-readout" id="releaseVal">1,65 с</span></div>
+        <input type="range" id="adsrRelease" class="y2k-slider" min="0.05" max="5.0" step="0.05" value="1.65" />
+      </div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
