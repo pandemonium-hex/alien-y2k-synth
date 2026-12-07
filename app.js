@@ -207,7 +207,7 @@
     arpTimer = setInterval(triggerArpNote, Math.max(60, divisionToSeconds(state.arpDiv, state.arpFeel, state.bpm) * 1000));
   }
   function stopSchedulers() { if (barTimer) clearInterval(barTimer); if (arpTimer) clearInterval(arpTimer); barTimer = null; arpTimer = null; }
-  function togglePlay() {
+  let lastTog = 0; function togglePlay() { if (Date.now() - lastTog < 250) return; lastTog = Date.now();
     initAudio(); if (ctx.state === "suspended") ctx.resume();
     state.isPlaying = !state.isPlaying;
     $("playBtn").classList.toggle("is-playing", state.isPlaying);
@@ -281,7 +281,7 @@
     refreshAllSliderFills(); syncAudioParams(); updateDisplay(); if (state.isPlaying) startSchedulers();
   }
   function bindEvents() {
-    $("playBtn").onclick = togglePlay;
+    $("playBtn").addEventListener("pointerdown", togglePlay); $("playBtn").addEventListener("click", togglePlay);
     document.querySelectorAll(".y2k-slider").forEach((s) => s.addEventListener("input", () => updateSliderFill(s)));
     $("presetSelect").onchange = (e) => {
       const v = e.target.value; $("deletePresetBtn").hidden = !v.startsWith("user:");
