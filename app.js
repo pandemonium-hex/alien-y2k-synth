@@ -88,6 +88,32 @@
     }
     return impulse;
   }
+  function initAudio() {
+    if (ctx) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    ctx = new AudioCtx();
+    masterLimiter = ctx.createDynamicsCompressor();
+    masterLimiter.threshold.value = -1.5; masterLimiter.knee.value = 6; masterLimiter.ratio.value = 20;
+    masterLimiter.attack.value = 0.002; masterLimiter.release.value = 0.08;
+    masterLimiter.connect(ctx.destination);
+    fxSendBus = ctx.createGain(); fxSendBus.gain.value = 1.0; fxSendBus.connect(masterLimiter);
+    preFilter = ctx.createBiquadFilter(); preFilter.type = "lowpass"; preFilter.connect(fxSendBus);
+    arpFilter = ctx.createBiquadFilter(); arpFilter.type = "lowpass"; arpFilter.connect(fxSendBus);
+    droneBus = ctx.createGain(); droneTremGain = ctx.createGain(); dronePanner = ctx.createStereoPanner();
+    droneBus.connect(droneTremGain); droneTremGain.connect(dronePanner); dronePanner.connect(preFilter);
+    const noiseBuf = createNoiseBuffer(ctx);
+    const s1 = ctx.createBufferSource(); s1.buffer = noiseBuf; s1.loop = true;
+    droneNoiseGain = ctx.createGain(); s1.connect(droneNoiseGain); droneNoiseGain.connect(droneBus); s1.start();
+    const s2 = ctx.createBufferSource(); s2.buffer = noiseBuf; s2.loop = true;
+    preNoiseGain = ctx.createGain(); s2.connect(preNoiseGain); preNoiseGain.connect(preFilter); s2.start();
+    delayNode = ctx.createDelay(2.0); delayFeedback = ctx.createGain(); delayFeedback.gain.value = 0.38; delayWet = ctx.createGain();
+    delayNode.connect(delayFeedback); delayFeedback.connect(delayNode); delayNode.connect(delayWet);
+    reverbNode = ctx.createConvolver(); reverbNode.buffer = createImpulseResponse(ctx, 3.2, 2.3); reverbWet = ctx.createGain();
+    reverbNode.connect(reverbWet);
+    tremLfo = ctx.createOscillator(); tremLfoDepth = ctx.createGain(); tremLfo.connect(tremLfoDepth); tremLfoDepth.connect(droneTremGain.gain); tremLfo.start();
+    panLfo = ctx.createOscillator(); panLfoDepth = ctx.createGain(); panLfo.connect(panLfoDepth); panLfoDepth.connect(dronePanner.pan); panLfo.start();
+    syncAudioParams();
+  }
   function syncAudioParams() {
     if (!ctx) return;
     const now = ctx.currentTime;
