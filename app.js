@@ -207,18 +207,29 @@
     arpTimer = setInterval(triggerArpNote, Math.max(60, divisionToSeconds(state.arpDiv, state.arpFeel, state.bpm) * 1000));
   }
   function stopSchedulers() { if (barTimer) clearInterval(barTimer); if (arpTimer) clearInterval(arpTimer); barTimer = null; arpTimer = null; }
-  let lastTog = 0; function togglePlay() { if (Date.now() - lastTog < 250) return; lastTog = Date.now();
-    initAudio(); if (ctx.state === "suspended") ctx.resume();
-    state.isPlaying = !state.isPlaying;
-    $("playBtn").classList.toggle("is-playing", state.isPlaying);
-    $("playIcon").textContent = state.isPlaying ? "❚❚" : "▶";
-    if (state.isPlaying) startSchedulers();
-    else {
-      stopSchedulers(); const now = ctx.currentTime;
-      activeDroneVoices.forEach((v) => { try { v.gain.gain.cancelScheduledValues(now); v.gain.gain.setValueAtTime(v.gain.gain.value, now); v.gain.gain.linearRampToValueAtTime(0.0001, now + 0.04); v.oscA.stop(now + 0.05); v.oscB.stop(now + 0.05); } catch (e) {} });
-      activeDroneVoices = []; activeArpVoices = [];
+  let lastTog = 0;
+  function togglePlay() {
+    if (Date.now() - lastTog < 250) return;
+    lastTog = Date.now();
+    const hint = document.querySelector(".hint-text");
+    try {
+      initAudio();
+      if (ctx && ctx.state === "suspended") ctx.resume();
+      state.isPlaying = !state.isPlaying;
+      $("playBtn").classList.toggle("is-playing", state.isPlaying);
+      $("playIcon").textContent = state.isPlaying ? "❚❚" : "▶";
+      if (hint) hint.textContent = state.isPlaying ? ("Audio: " + ctx.state) : "Пауза";
+      if (state.isPlaying) startSchedulers();
+      else {
+        stopSchedulers();
+        const now = ctx.currentTime;
+        activeDroneVoices.forEach((v) => { try { v.gain.gain.cancelScheduledValues(now); v.gain.gain.setValueAtTime(v.gain.gain.value, now); v.gain.gain.linearRampToValueAtTime(0.0001, now + 0.04); v.oscA.stop(now + 0.05); v.oscB.stop(now + 0.05); } catch (e) {} });
+        activeDroneVoices = []; activeArpVoices = [];
+      }
+      updateDisplay();
+    } catch (err) {
+      if (hint) { hint.textContent = "ERR: " + err.message; hint.style.color = "#ff5555"; }
     }
-    updateDisplay();
   }
   function updateDisplay() {
     const { modeLabel } = getActivePentatonicScale();
